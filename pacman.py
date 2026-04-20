@@ -666,20 +666,60 @@ class Ghost:
 def draw_misc():
     score_text = font.render(f'Score: {score}', True, 'white')
     game_surface.blit(score_text, (10, 920))
+
     if powerup:
         pygame.draw.circle(game_surface, 'blue', (140, 930), 15)
+
     for i in range(lives):
         game_surface.blit(pygame.transform.scale(player_images[0], (30, 30)), (650 + i * 40, 915))
-    if game_over:
-        pygame.draw.rect(game_surface, 'white', [50, 200, 800, 300],0, 10)
-        pygame.draw.rect(game_surface, 'dark gray', [70, 220, 760, 260], 0, 10)
-        gameover_text = font.render('Game over! Space bar to restart!', True, 'red')
-        game_surface.blit(gameover_text, (100, 300))
-    if game_won:
-        pygame.draw.rect(game_surface, 'white', [50, 200, 800, 300],0, 10)
-        pygame.draw.rect(game_surface, 'dark gray', [70, 220, 760, 260], 0, 10)
-        gameover_text = font.render('Victory! Space bar to restart!', True, 'green')
-        game_surface.blit(gameover_text, (100, 300))
+
+    # ===== RETRO UI =====
+    if game_over or game_won:
+        # overlay gelap
+        overlay = pygame.Surface((WIDTH, HEIGHT))
+        overlay.set_alpha(150)
+        overlay.fill((0, 0, 0))
+        game_surface.blit(overlay, (0, 0))
+
+        # warna retro
+        YELLOW = (255, 255, 0)
+        RED = (255, 60, 60)
+        CYAN = (0, 255, 255)
+        WHITE = (255, 255, 255)
+
+        # font
+        title_font = pygame.font.Font('freesansbold.ttf', 55)
+        sub_font = pygame.font.Font('freesansbold.ttf', 22)
+
+        # teks utama
+        if game_over:
+            text_main = "GAME OVER"
+            color_main = RED
+        else:
+            text_main = "YOU WIN!"
+            color_main = YELLOW
+
+        title = title_font.render(text_main, True, color_main)
+        title_rect = title.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 80))
+
+        # glow sederhana (shadow berlapis)
+        for i in range(1, 4):
+            glow = title_font.render(text_main, True, CYAN)
+            game_surface.blit(glow, (title_rect.x - i, title_rect.y))
+            game_surface.blit(glow, (title_rect.x + i, title_rect.y))
+
+        game_surface.blit(title, title_rect)
+
+        # score
+        score_display = sub_font.render(f"SCORE: {score}", True, WHITE)
+        score_rect = score_display.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+        game_surface.blit(score_display, score_rect)
+
+        # blinking text (aman)
+        if (pygame.time.get_ticks() // 400) % 2 == 0:
+            restart_text = sub_font.render("PRESS SPACE TO RESTART", True, CYAN)
+            restart_rect = restart_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 80))
+            game_surface.blit(restart_text, restart_rect)
 
 
 def check_collisions(scor, power, power_count, eaten_ghosts):
